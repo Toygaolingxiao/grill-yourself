@@ -1,0 +1,5 @@
+{
+  "enableNewSearchRanker": false,
+  "newSearchRankerRolloutPercent": 0,
+  "internalTestUserIds": ["emp_001", "emp_002", "emp_003"]
+}

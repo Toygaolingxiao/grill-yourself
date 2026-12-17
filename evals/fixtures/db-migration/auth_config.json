@@ -1,0 +1,6 @@
+{
+  "primaryLoginField": "email",
+  "fallbackLoginField": "legacy_username",
+  "allowEmptyEmailForServiceAccounts": true,
+  "serviceAccountPrefix": "svc_"
+}
