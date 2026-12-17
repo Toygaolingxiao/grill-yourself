@@ -44,7 +44,7 @@
 ### 通过 Skills CLI 安装（推荐，默认安装英文主版）
 
 ```bash
-npx skills add <your-github-username>/grill-yourself
+npx skills add Toygaolingxiao/grill-yourself
 ```
 
 ### 手动安装中文版

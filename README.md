@@ -44,7 +44,7 @@ Yet naive "self-critique" prompts fail in two opposite ways:
 ### Via Skills CLI (Recommended)
 
 ```bash
-npx skills add <your-github-username>/grill-yourself
+npx skills add Toygaolingxiao/grill-yourself
 ```
 
 ### Manual Installation
