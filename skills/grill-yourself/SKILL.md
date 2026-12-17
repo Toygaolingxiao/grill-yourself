@@ -32,7 +32,7 @@ Interrogate your own plan until no silent assumption capable of flipping the rec
 
 ## Output Contract (Exact Order, Zero Repetition)
 
-Keep each bullet to 1–2 sentences. Every point appears once; do not write multi-phase implementation essays:
+Respond in the user's language. Keep each bullet to 1–2 sentences. Every point appears once; do not write multi-phase implementation essays:
 
 1. **Verdict & Next Step**: `Proceed` / `Proceed with Revisions` / `Blocked (Provisional)` + what changed from the initial plan + the single safe next step.
 2. **Key Findings** (1–3 bullets): Only decisive drivers. Tag `[Verified]` with exact `path:line` or read-only output; in pure-architecture reviews without code inspection, tag `[Unverified Counterexample]` and never emit `[Verified]`.

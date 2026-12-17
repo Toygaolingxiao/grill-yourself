@@ -55,7 +55,7 @@ Copy `skills/grill-yourself/SKILL.md` into your agent's skills directory:
 - **Claude Code / Cross-Runtime Global:** `~/.agents/skills/grill-yourself/SKILL.md` or `~/.claude/skills/grill-yourself/SKILL.md`
 - **Project-local:** `.agents/skills/grill-yourself/SKILL.md`
 
-For the Chinese version, copy [`i18n/zh-CN/SKILL.md`](./i18n/zh-CN/SKILL.md) as `SKILL.md`.
+The skill itself is written in concise native English for optimal instruction adherence and automatically responds in the user's language.
 
 ## Usage
 

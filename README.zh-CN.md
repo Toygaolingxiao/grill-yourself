@@ -41,19 +41,21 @@
 
 ## 安装方式
 
-### 通过 Skills CLI 安装（推荐，默认安装英文主版）
+### 通过 Skills CLI 安装（推荐）
 
 ```bash
 npx skills add Toygaolingxiao/grill-yourself
 ```
 
-### 手动安装中文版
+### 手动安装
 
-将 [`i18n/zh-CN/SKILL.md`](./i18n/zh-CN/SKILL.md) 复制为 `SKILL.md` 放到你的 Agent 技能目录：
+将 [`skills/grill-yourself/SKILL.md`](./skills/grill-yourself/SKILL.md) 复制到你的 Agent 技能目录：
 
 - **Antigravity（全局）**：`~/.gemini/config/skills/grill-yourself/SKILL.md`
 - **Claude Code / 通用全局**：`~/.agents/skills/grill-yourself/SKILL.md` 或 `~/.claude/skills/grill-yourself/SKILL.md`
 - **项目级**：`.agents/skills/grill-yourself/SKILL.md`
+
+> `SKILL.md` 采用原生精简英文编写以保持最佳指令遵循与单一真源，同时内置 `Respond in the user's language.`——你用中文提问，它会自动用中文汇报。
 
 ## 使用方式
 
