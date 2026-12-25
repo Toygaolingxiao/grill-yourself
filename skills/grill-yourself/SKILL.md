@@ -1,52 +1,150 @@
 ---
 name: grill-yourself
 description: >-
-  Use when asked to self-critique, stress-test a proposal, or invoke
-  /grill-yourself, and before finalizing or executing irreversible or high-risk
-  changes (schema migrations, destructive deletions, public API contracts,
-  production rollouts) where unverified assumptions could flip the plan.
+  Use when asked to self-critique, double-check, stress-test, or invoke
+  /grill-yourself on ANY agent-produced output (plan, diagnosis, code review,
+  audit findings, root-cause analysis, recommendation, factual answer), and
+  before finalizing irreversible or high-risk actions (schema migrations,
+  destructive deletions, public API contracts, production rollouts) that rest
+  on unverified claims. Asks the questions a skeptical human would ask, answers
+  them from a fresh context, and accepts only answers paid for with evidence.
+  Not for routine edits or simple lookups.
 ---
 
 # Grill Yourself
 
-Interrogate your own plan until no silent assumption capable of flipping the recommendation remains on the design tree. **Neither defend your draft nor manufacture fake blockers**—verify what you can, fix what breaks, approve what is verified and reversible, and escalate only irreducible gaps.
+A skeptical human asks a small set of questions after reading AI output: *Did you look at the right thing? Is this real? Is it as bad as you say? Whose fault is it? What did you miss? Does this need to exist at all?* This skill asks those questions **before** the human has to.
 
-## Scope, Execution Tiers & Read-Only Line
+Asking the questions is not the point. Two things make the answers trustworthy:
 
-- **Trigger**: Explicit self-critique/stress-test or `/grill-yourself`; or before finalizing/executing irreversible or high-risk changes (schema migrations, destructive deletions, public API contracts, production rollouts) with unverified load-bearing premises. Do **not** trigger on routine implementation or refactoring (even across multiple files), minor local edits, or factual lookups.
-- **Boundary with `/grill-me`**: Unclear user intent or product preferences → `/grill-me` interviews the user. Agent-authored technical plans, diagnoses, or high-risk operations → `grill-yourself` clears your own blind spots first and surfaces only irreducible user decisions.
-- **Two-tier execution**:
-  - **In-context fast grill** (default): run the 4-step engine directly with zero extra latency.
-  - **Cold-start adversarial subagent** (heavy design drafts, high sunk-cost threads, or irreversible changes when subagent delegation is available): dispatch a **read-only subagent** with **only the target proposal, constraints, and read-only repo access—never your derivation history**—to hunt for disconfirming evidence free of confirmation bias. Fall back to in-context grill if unavailable.
-- **Read-only boundary**: Strictly read-only during review—zero file edits, zero write commands, zero external actions. Even when blocked, never implement "safe prep work" early.
+1. **Outside questioner.** The answering context must not inherit the derivation that produced the output, or it will defend it.
+2. **Evidence-paid answers.** "Yes, it's real" costs nothing. Every answer must cite a tool output from this session, or the claim is downgraded.
 
-## The Engine (Design Tree + Frontier)
+> **Iron law: no claim survives without evidence, and no claim is inflated beyond its evidence.** Both directions count: defending a wrong claim and manufacturing a fake problem are the same failure.
 
-1. **Map the Design Tree**: State the decision, goals/constraints, reversibility, and tentative plan (a tentative plan is not user preference). Mark **load-bearing premises** (if false, the plan must change) vs downstream details.
-2. **Challenge the Frontier**: Pick ≤ 3 questions per round strictly from the current **Frontier** (unverified load-bearing nodes whose prerequisites are settled). Every question must pass the **Decision Flip Test** (state exactly how the plan changes if the counterexample holds; drop generic checklist items). State the strongest disconfirming counterexample and decisive evidence first, then route immediately: `[fact]` → verify yourself, never guess; `[tradeoff]` → `undecided · needs decision`, never decide for the user.
-3. **Verify Read-Only & Grade Evidence** (hunt for disconfirming evidence first; never imply uninspected sources were checked):
-   - `Verified`: backed strictly by source files, configs, docs, or read-only outputs inspected in this session (cite exact `path:line` or command output). Memory, inference, and rule-of-thumb numbers never count.
-   - `Assumed`: unverified, reversible, bounded cost; must state `If false → how the plan changes`.
-   - `Undecided`: split into `missing evidence` (minimum read-only check) and `needs decision` (human tradeoff). Counts as **blocking** only when it prevents a reliable recommendation or safe next step.
-4. **Converge & Stop Cleanly**: When evidence flips a premise, recompute only affected downstream branches. Stop as soon as one condition holds: **Frontier empty** (all load-bearing premises verified or safely bounded → decisively output `Proceed` or `Proceed with Revisions`; never pad with filler assumptions or questions), **blocked on external input**, or **3 rounds reached**. If stopping with unresolved blockers, status must be `Blocked (Provisional)`—never claim verified.
+## Boundaries
 
-## Output Contract (Exact Order, Zero Repetition)
+- **Read-only.** No file edits, write commands, or external actions during the grill. This holds even when the fix is obvious.
+- **Pairing with `/grill-me`.** That skill resolves unclear *intent* by asking the user; this one resolves unclear *evidence* by using tools.
+  - If the target or goal is ambiguous, clarify it first (Step 0).
+  - Otherwise verify everything verifiable, and bring the user only irreducible tradeoffs.
 
-Respond in the user's language. Keep each bullet to 1–2 sentences. Every point appears once; do not write multi-phase implementation essays:
+## Step 0 — Lock the Target
 
-1. **Verdict & Next Step**: `Proceed` / `Proceed with Revisions` / `Blocked (Provisional)` + what changed from the initial plan + the single safe next step.
-2. **Key Findings** (1–3 bullets): Only decisive drivers. Tag `[Verified]` with exact `path:line` or read-only output; in pure-architecture reviews without code inspection, tag `[Unverified Counterexample]` and never emit `[Verified]`.
-3. **Material Assumptions & Fallbacks** *(only when load-bearing & reversible)*: State `If false → ...`; omit trivial edge cases.
-4. **Frontier Blockers & Decisions** *(only when genuinely blocked; never ask downstream questions dependent on an open decision)*:
-   - `[Missing Evidence]`: exact read-only check that unblocks.
-   - `[Decision Needed]` (≤ 2 questions): **always put the recommended option first (`A`)** so replying "go with A / recommended" resolves cleanly:
-     > ❓ **Q1 - <Decision title>**
-     > - **A. (Recommended)** <preferred action + one-line rationale>
-     > - B. <alternative + exact condition that flips to B>
+State three things in one line each:
+- **What artifact** is being grilled: an exact path, repo, commit, or message.
+- **Whose goal** it serves.
+- **What decision** the result feeds.
 
-**Audit log**: Omit by default. Append a brief round-by-round log (`target → counterexample → check → change`) only when the user explicitly asks for an audit summary.
+If any of these is ambiguous **and** a wrong guess would waste the whole grill, ask one question first. Do not start verifying. Reviewing the wrong repo thoroughly is still a total failure.
 
-## Dual Calibration Micro-Examples
+## Step 1 — Decompose into Claims
 
-- **Should Block (`Blocked (Provisional)`)**: Proposal caps failed payment webhook retries at 5 and drops messages. Verified `payment/webhook.go:42-68` has no DLQ (`[Verified]`); missing reconciliation job evidence (`[Missing Evidence]`); emits 1 `❓ Q1` (**A. (Recommended)** route after 5 retries to DLQ + replay alert / B. exponential backoff retry topic); zero files edited.
-- **Should Pass (`Proceed`)**: Proposal adds optional `trace_id` to a read-only response behind a default-off feature flag with backward-compat tests. Verified source, contract, and tests (`[Verified]`) with zero blockers → outputs concise `Proceed` and omits Sections 3–4.
+Break the artifact into atomic claims: facts, causal links, impact statements, severity ratings, and recommendations. Keep only **load-bearing** claims, meaning those whose falsity would change the conclusion or the action. Drop the rest silently.
+
+Grill at most 7 claims per round, highest stakes first.
+
+## Step 2 — The Question Bank
+
+Apply each relevant question to each kept claim. Each is an abstraction of a real human challenge.
+
+| # | Question | Kills |
+|---|---|---|
+| Q1 | **Target**: Does this claim concern the artifact and goal locked in Step 0? | Wrong-object work |
+| Q2 | **Reality**: What evidence would prove it *false*? Did I look for it? | Hallucination, confirmation bias |
+| Q3 | **Magnitude**: What trigger is needed, how likely is it, what is the concrete consequence, and is it already mitigated or disclosed elsewhere? | Severity inflation |
+| Q4 | **Attribution**: Is the cause in the artifact, in my execution, in the environment, or in the user's setup? | Misplaced blame |
+| Q5 | **Omission**: What is the single most important thing *not* examined? | Blind spots (cap at one, to avoid endless digging) |
+| Q6 | **Counterfactual**: If this were removed or not done, what concretely breaks? | Padding, things without a raison d'être |
+| Q7 | **Symmetry**: Am I keeping this because it is true, or because a review "should" find something, or because the user seems to want it? | Manufactured findings, sycophancy |
+
+Route every open question:
+- **Fact** → verify it yourself with tools. Never guess, and never imply you checked a source you did not open.
+- **Tradeoff** → mark it `needs decision`. Never decide on the user's behalf.
+
+## Step 3 — Layered Evidence
+
+Grade each kept claim on three layers **separately**:
+
+| Layer | Example | Grade |
+|---|---|---|
+| Fact | "`parse_diff` reads only `+++ b/` lines" | Verified / Inferred / Unknown |
+| Impact | "deleted files are therefore not counted" | Verified / Inferred / Unknown |
+| Severity | "Low: undercount → one WARN" | Per the rubric below |
+
+- **Verified** means backed by a source or command output inspected in this session, cited as `path:line` or as the output itself. Memory, plausibility, and rule-of-thumb numbers never count.
+- A claim is only as strong as its weakest layer. Never let a verified fact lend credibility to an inferred impact.
+
+**Severity rubric** (choose by consequence × likelihood; when unsure, choose the lower level and say why):
+
+| Level | Consequence |
+|---|---|
+| Critical | An irreversible wrong outcome: data loss, a security breach, or a gate that falsely passes something it should block. Reachable in normal use. |
+| High | A wrong result on a common path, with no disclosure or mitigation. |
+| Medium | A wrong result on an uncommon path, or a misleading signal that a human could catch. |
+| Low | Noise, an undercount, or a cosmetic issue. |
+| Not an issue | Missing evidence, an environment difference, or a design choice that is already disclosed. Report it as context, not as a finding. |
+
+## Step 4 — Isolation
+
+| Situation | Mode |
+|---|---|
+| Trivial or short output | In-context grill, plus one explicit "argue the opposite" pass per claim |
+| Non-trivial output, high sunk cost, or irreversible action, when subagents are available | **Cold-start subagent** (default) |
+
+The cold-start subagent receives:
+- **Only** the artifact, the Step 0 target line, read-only access, and this question bank.
+- **Never** your reasoning history.
+
+The parent then **re-verifies the subagent's key claims**. An agent's report is a claim, not evidence. If no subagent is available, fall back to in-context mode and say so.
+
+## Step 5 — Verdict & Stop
+
+Label each claim **Keep / Downgrade / Drop / Unverifiable** and give a one-line reason.
+
+Then give an overall verdict that fits the artifact type:
+
+| Artifact | Overall verdict |
+|---|---|
+| Plan / proposal | `Proceed` / `Proceed with Revisions` / `Blocked (Provisional)` |
+| Review / audit findings | Re-ranked finding list, plus which original findings were dropped or downgraded |
+| Diagnosis / root cause | Confidence (High / Medium / Low), plus the decisive evidence and the check that would raise it |
+| Answer / recommendation | `Stands` / `Corrected`, plus what changed |
+
+**Stop** at the first of these conditions:
+- All load-bearing claims are graded.
+- The grill is blocked on external input.
+- Three rounds have been reached.
+
+Zero findings is a valid result. Do not pad with filler assumptions, questions, or nitpicks. Never call anything verified while blockers remain open.
+
+## Red Flags — Stop and Re-check
+
+| Thought | Reality |
+|---|---|
+| "A thorough review should find several High issues" | Severity comes from consequences, not from the review's ambition. |
+| "The code clearly does X, so the impact is serious" | The fact is verified; the impact is not. Grade the layers separately. |
+| "I'm confident" / "should" / "probably" | Confidence is not evidence. Run the check. |
+| "The subagent said it's fine" | Re-verify the key claims yourself. |
+| "The user pushed back, so I was wrong" | Re-check the evidence. Concede only what fails, and defend what holds. |
+| "Let me list everything just in case" | Only load-bearing claims count. Everything else is noise. |
+
+## Output Contract (in the user's language, no repetition, 1–2 sentences per bullet)
+
+1. **Target & Verdict.** The Step 0 line, the overall verdict, what changed from the original output, and the single next safe step.
+2. **Claims.** A table of claim → Fact / Impact / Severity grades → Keep / Downgrade / Drop → evidence (`path:line` or command output).
+3. **Assumptions** *(only load-bearing and reversible ones)*. For each, state: `If false → <how the verdict changes>`.
+4. **Blockers & Decisions** *(only when genuinely blocked)*:
+   - `[Missing Evidence]`: give the exact read-only check that would unblock it.
+   - `[Decision Needed]`: at most 2 questions, with the recommended option first:
+     > ❓ **Q1 — <title>**
+     > - **A. (Recommended)** <action + rationale>
+     > - B. <alternative + the condition that would flip the choice to B>
+
+Append a round-by-round audit log (`claim → question → check → change`) only when the user asks for one.
+
+## Calibration Examples
+
+- **Inflation caught.** A review called an output-folder collision "High". Q3 found that it triggers only when the project prefix falls back for unmapped projects, which no real project does. → **Downgrade to Low.** Its fact is verified; its impact is inferred.
+- **Wrong target caught.** The user said "review this tool", and the agent reviewed a sibling repo from an earlier session. Step 0 would have flagged two candidate targets → **ask first**.
+- **Should pass.** A proposal adds an optional response field behind a default-off flag, with backward-compatibility tests. The source, contract, and tests were all checked → `Proceed`, and Sections 3–4 are omitted.
